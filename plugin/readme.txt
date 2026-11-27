@@ -5,7 +5,7 @@ Tags: scrollytelling, storytelling, scroll, sticky, blocks
 Requires at least: 6.7
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 2.12.3
+Stable tag: 2.13.0
 License: GPL v2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -130,6 +130,9 @@ The build tool is [@wordpress/scripts](https://www.npmjs.com/package/@wordpress/
 The plugin uses no third-party libraries.
 
 == Changelog ==
+
+= 2.13.0 =
+* Adds a friendly, dismissible request for a review on WordPress.org, shown to administrators on the dashboard and the plugin list once the plugin has been active for 14 days and at least one published post contains a Scrollytelling block. Each administrator decides separately: rate, remind later or never show again. No data is sent.
 
 = 2.12.3 =
 * Added: `package.json` ships with the plugin, so `build/` can be regenerated from `src/` with `npm install` and `npm run build`. The readme names the public source code repository.

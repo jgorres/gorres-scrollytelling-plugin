@@ -42,3 +42,50 @@ function jgor_st_plugin_row_meta( $links, $file ) {
 	return $links;
 }
 add_filter( 'plugin_row_meta', 'jgor_st_plugin_row_meta', 10, 2 );
+
+/**
+ * Tells whether the plugin is in use on the current site.
+ *
+ * In use means: at least one published post of any post type (posts, pages,
+ * synced patterns, templates) contains a block of this plugin. The review
+ * notice calls this as its last condition, so the lookup only runs for
+ * administrators whose request would otherwise be due.
+ *
+ * The result is cached in a transient for twelve hours, so the dashboard and
+ * the plugin list trigger at most one LIKE query on the posts table in that
+ * time. The transient stores 'yes' or 'no', because get_transient() returns
+ * false for a missing value.
+ *
+ * @return bool True when a published post contains a Scrollytelling block.
+ */
+function jgor_st_is_in_use() {
+	$cached = get_transient( 'jgor_st_review_notice_in_use' );
+
+	if ( 'yes' === $cached || 'no' === $cached ) {
+		return 'yes' === $cached;
+	}
+
+	global $wpdb;
+
+	/*
+	 * Every block of the plugin is serialised with this comment prefix.
+	 * esc_like() escapes the wildcard characters of the fixed string, the
+	 * value itself goes through prepare().
+	 */
+	$like = '%' . $wpdb->esc_like( '<!-- wp:gorres-scrollytelling/' ) . '%';
+
+	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- WP_Query cannot search the raw block markup; the result is cached in a transient right below.
+	$post_id = $wpdb->get_var(
+		$wpdb->prepare(
+			"SELECT ID FROM {$wpdb->posts} WHERE post_status = %s AND post_content LIKE %s LIMIT 1",
+			'publish',
+			$like
+		)
+	);
+
+	$in_use = null !== $post_id && (int) $post_id > 0;
+
+	set_transient( 'jgor_st_review_notice_in_use', $in_use ? 'yes' : 'no', 12 * HOUR_IN_SECONDS );
+
+	return $in_use;
+}

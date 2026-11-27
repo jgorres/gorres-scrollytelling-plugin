@@ -1,6 +1,6 @@
 # Gorres Scrollytelling – Konzept und Aufbau
 
-Version: 1.53 · Stand: 04.10.2026 · Plugin-Version: 2.12.3
+Version: 1.54 · Stand: 27.11.2026 · Plugin-Version: 2.13.0
 
 ## 1. Zweck
 
@@ -32,12 +32,13 @@ erlaubt keine WordPress.org-Adresse. Push von Hand nach jedem Commit.
 ├── plugin/                    ausgeliefertes Plugin
 │   ├── gorres-scrollytelling.php        Header, Konstanten, Textdomain, Modul-Loader
 │   ├── readme.txt             für das WordPress-Verzeichnis
-│   ├── uninstall.php          derzeit ohne Daten zu löschen
+│   ├── uninstall.php          löscht die Daten des Bewertungshinweises je Site
 │   ├── includes/
 │   │   ├── blocks.php         Kategorie, Registrierung, Klassen der Story,
 │   │   │                      Schritte sammeln, Kontext der Reihe,
 │   │   │                      Textkasten des Schritts, Bühnen-Markup
-│   │   └── admin.php          Spendenlink in der Plugin-Liste
+│   │   ├── admin.php          Links in der Plugin-Liste, `jgor_st_is_in_use()`
+│   │   └── class-jgor-st-review-notice.php  Bewertungshinweis (erzeugte Kopie)
 │   ├── src/                   Quellen für wp-scripts, Teil des Pakets
 │   │   ├── story/             block.json, index/edit/save, render.php,
 │   │   │   │                  style.scss, editor.scss, view.js
@@ -642,7 +643,8 @@ wp i18n make-pot plugin plugin/languages/gorres-scrollytelling.pot \
 
 1. `npm run build`, danach alle Prüfwerkzeuge grün.
 2. `.pot` neu erzeugen, Version in Header, Konstante, `readme.txt`
-   (`Stable tag`), `package.json` und allen vier `block.json` gleichziehen.
+   (`Stable tag`), beiden `package.json`, allen vier `block.json` und
+   `phpstan-bootstrap.php` gleichziehen.
 3. Vier Screenshots als `assets/screenshot-1..4.png` außerhalb des Plugins,
    Motiv 1 als animiertes PNG aus `docs/gorres-scrollytelling-hero.mp4`,
    danach mit `docs/apng-build.py` verkleinert (Median-Hintergrund je Szene
@@ -850,6 +852,43 @@ aber mit Node 20.
 - Das Bundle ist rund 7,8 MB groß (`uploads.zip` 7,4 MB). Das verlängert
   jeden Start der Hilfe.
 
+## 13. Bewertungshinweis (Review Notice)
+
+Gemeinsames Modul aus `~/dev/jgorres-im-WP-Repository/_review-notice/` (Modul 1.0.0, Konzept
+dort). Es bittet Administratoren einmal um eine Bewertung im WordPress-Verzeichnis: drei Links
+ohne JavaScript (bewerten, 30 Tage vertagen, nie wieder), Status je Benutzer, keine
+Datenübertragung. Eingebaut mit Plugin 2.13.0.
+
+- **Kopie:** `plugin/includes/class-jgor-st-review-notice.php`, erzeugt mit
+  `install.sh ../gorres-scrollytelling --kurz st`. Nicht von Hand ändern; bei einer neuen
+  Modul-Version neu erzeugen (`install.sh --check` zeigt veraltete Kopien).
+- **Hauptdatei:** Klassendatei in `jgor_st_includes()`, `JGOR_ST_Review_Notice::init()` beim
+  Laden der Datei, `activate()` am Ende von `jgor_st_activate()`.
+- **Anzeige:** nur Dashboard und Plugin-Liste (das Plugin hat keine eigene Seite), nur mit
+  `manage_options`, frühestens 14 Tage nach der Aktivierung.
+- **Bedingung „im Einsatz“:** `jgor_st_is_in_use()` in `includes/admin.php`. Der Hinweis
+  erscheint erst, wenn mindestens ein veröffentlichter Inhalt (Beitrag, Seite, Vorlage,
+  synchronisiertes Pattern) einen Block `gorres-scrollytelling/*` enthält. Eine Abfrage
+  `post_content LIKE '%<!-- wp:gorres-scrollytelling/%' LIMIT 1`, Ergebnis 12 Stunden im
+  Transient `jgor_st_review_notice_in_use` (`yes`/`no`). Das Modul fragt die Bedingung als
+  letzte ab, also nur, wenn der Hinweis sonst fällig wäre. Folge: Nach dem ersten
+  veröffentlichten Block kann es bis zu 12 Stunden dauern, bis der Hinweis erscheint.
+- **Daten:** Option `jgor_st_review_notice_installed` (Zeitstempel je Site, ohne Autoload),
+  User-Meta `jgor_st_review_notice`, der genannte Transient. Das sind die ersten eigenen Daten
+  des Plugins.
+- **Deinstallation:** `uninstall.php` lädt die Klasse, ruft `uninstall()` auf und löscht den
+  Transient, auf Multisite je Site.
+- **Filter:** `jgor_st_review_notice_enabled`, `_days`, `_snooze_days`, `_screens`.
+- **Strings:** sieben neue in der `.pot`; in `glotpress/stable-de_DE.po` und
+  `stable-de_DE_formal.po` als Vorlage für translate.wordpress.org ergänzt.
+- **Geprüft am 27.11.2026:** `composer check` ohne Befund, `./build.sh` schreibt
+  `dist/gorres-scrollytelling-2.13.0.zip`, dieses ZIP auf `wp72-test.local` eingespielt (dort
+  ein veröffentlichter Inhalt mit Block, `jgor_st_is_in_use()` liefert `true`), Funktionstest
+  `tests/test-notice.js` mit 26 Prüfpunkten ohne Fehler.
+- **Offen:** Plugin Check, SVN-Release 2.13.0 (führt Jörn aus), danach die sieben Strings
+  in GlotPress (de/default, de/formal) nachziehen; Bundle der Onlinehilfe
+  (`playground/gorres-scrollytelling.zip`) enthält noch 2.12.3.
+
 ## Änderungen
 
 | Version | Datum | Änderung |
@@ -908,3 +947,4 @@ aber mit Node 20.
 | 1.51 | 03.10.2026 | Plugin 2.12.2: Link „Documentation“ in der Plugin-Zeile (vor dem Spendenlink, Konstante `JGOR_ST_HELP_URL`) und Abschnitt „Documentation“ in der readme (Onlinehilfe, Quellcode), beides über die kurze Adresse `joern.gorres.com/gorres-scrollytelling-help/` (Weiterleitung, Abschnitt 12). Aussage „du bist angemeldet“ aus readme und Installationsseiten der Hilfe entfernt. `phpstan-bootstrap.php` auf die neuen Namen und Konstanten |
 | 1.52 | 03.10.2026 | Plugin 2.12.3: `plugin/package.json` im Paket (Scripts build/start mit `src`→`build`, dieselben devDependencies wie im Root, sonst meldet ESLint fehlende Abhängigkeiten), readme „Source code“ mit `npm install`/`npm run build` und GitHub-Link, `build.sh` prüft beide package.json und das Vorhandensein im Paket; Nachbau aus dem ZIP geprüft. Abschnitte 2 und 9 |
 | 1.53 | 04.10.2026 | WordPress.org hat 2.12.3 freigegeben (Slug `gorres-scrollytelling`, SVN-Checkout unter `svn/`). `assets/screenshot-1.png` von 5,3 MB auf 3,0 MB verkleinert, Verfahren als `docs/apng-build.py` abgelegt (Abschnitt 9); Bildtreue und Abspielen in Chromium geprüft |
+| 1.54 | 27.11.2026 | Plugin 2.13.0: Bewertungshinweis (Review Notice 1.0.0) mit Bedingung „Block im Einsatz“ (`jgor_st_is_in_use()`, Transient 12 Stunden), `uninstall.php` löscht je Site; neuer Abschnitt 13, Abschnitte 2 und 9 angepasst |
