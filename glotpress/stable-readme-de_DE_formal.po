@@ -471,3 +471,8 @@ msgstr "Hinzugefügt: Links zur Onlinehilfe in WordPress Playground, in der Read
 #, gp-priority: low
 msgid "Added: <code>package.json</code> ships with the plugin, so <code>build/</code> can be regenerated from <code>src/</code> with <code>npm install</code> and <code>npm run build</code>. The readme names the public source code repository."
 msgstr "Hinzugefügt: <code>package.json</code> liegt dem Plugin bei, sodass sich <code>build/</code> mit <code>npm install</code> und <code>npm run build</code> aus <code>src/</code> neu erzeugen lässt. Die Readme nennt das öffentliche Quellcode-Repository."
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "Adds a friendly, dismissible request for a review on WordPress.org, shown to administrators on the dashboard and the plugin list once the plugin has been active for 14 days and at least one published post contains a Scrollytelling block. Each administrator decides separately: rate, remind later or never show again. No data is sent."
+msgstr "Neu: ein freundlicher, ausblendbarer Hinweis mit der Bitte um eine Rezension auf WordPress.org. Er erscheint für Administratoren im Dashboard und in der Plugin-Liste, sobald das Plugin 14 Tage aktiv war und mindestens ein veröffentlichter Beitrag einen Scrollytelling-Block enthält. Jeder Administrator entscheidet für sich: bewerten, später erinnern oder nicht mehr anzeigen. Es werden keine Daten gesendet."
