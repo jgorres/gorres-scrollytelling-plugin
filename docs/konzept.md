@@ -1,6 +1,6 @@
 # Gorres Scrollytelling – Konzept und Aufbau
 
-Version: 1.54 · Stand: 27.11.2026 · Plugin-Version: 2.13.0
+Version: 1.55 · Stand: 30.11.2026 · Plugin-Version: 2.13.0
 
 ## 1. Zweck
 
@@ -854,8 +854,8 @@ aber mit Node 20.
 
 ## 13. Bewertungshinweis (Review Notice)
 
-Gemeinsames Modul aus `~/dev/jgorres-im-WP-Repository/_review-notice/` (Modul 1.0.0, Konzept
-dort). Es bittet Administratoren einmal um eine Bewertung im WordPress-Verzeichnis: drei Links
+Gemeinsames Modul aus `~/dev/jgorres-im-WP-Repository/_review-notice/` (Modul 1.1.0 seit
+30.11.2026, vorher 1.0.0; Konzept dort). Es bittet Administratoren einmal um eine Bewertung im WordPress-Verzeichnis: drei Links
 ohne JavaScript (bewerten, 30 Tage vertagen, nie wieder), Status je Benutzer, keine
 Datenübertragung. Eingebaut mit Plugin 2.13.0.
 
@@ -873,6 +873,12 @@ Datenübertragung. Eingebaut mit Plugin 2.13.0.
   Transient `jgor_st_review_notice_in_use` (`yes`/`no`). Das Modul fragt die Bedingung als
   letzte ab, also nur, wenn der Hinweis sonst fällig wäre. Folge: Nach dem ersten
   veröffentlichten Block kann es bis zu 12 Stunden dauern, bis der Hinweis erscheint.
+- **Modul 1.1.0 (30.11.2026):** Die Kopie liest den Zeitstempel nur noch, wenn ein
+  Administrator Dashboard oder Plugin-Liste aufruft (vorher eine Datenbankabfrage bei jedem
+  Admin-, AJAX- und Heartbeat-Aufruf über `admin_init`); für Bestandsinstallationen beginnt
+  die Wartezeit mit dem ersten solchen Aufruf nach dem Update. `uninstall()` löscht das
+  netzwerkweite User-Meta nur einmal je Anfrage. Einbaustellen unverändert; die
+  Plugin-Version bleibt 2.13.0, weil sie noch nicht veröffentlicht ist (WordPress.org: 2.12.3).
 - **Daten:** Option `jgor_st_review_notice_installed` (Zeitstempel je Site, ohne Autoload),
   User-Meta `jgor_st_review_notice`, der genannte Transient. Das sind die ersten eigenen Daten
   des Plugins.
@@ -948,3 +954,4 @@ Datenübertragung. Eingebaut mit Plugin 2.13.0.
 | 1.52 | 03.10.2026 | Plugin 2.12.3: `plugin/package.json` im Paket (Scripts build/start mit `src`→`build`, dieselben devDependencies wie im Root, sonst meldet ESLint fehlende Abhängigkeiten), readme „Source code“ mit `npm install`/`npm run build` und GitHub-Link, `build.sh` prüft beide package.json und das Vorhandensein im Paket; Nachbau aus dem ZIP geprüft. Abschnitte 2 und 9 |
 | 1.53 | 04.10.2026 | WordPress.org hat 2.12.3 freigegeben (Slug `gorres-scrollytelling`, SVN-Checkout unter `svn/`). `assets/screenshot-1.png` von 5,3 MB auf 3,0 MB verkleinert, Verfahren als `docs/apng-build.py` abgelegt (Abschnitt 9); Bildtreue und Abspielen in Chromium geprüft |
 | 1.54 | 27.11.2026 | Plugin 2.13.0: Bewertungshinweis (Review Notice 1.0.0) mit Bedingung „Block im Einsatz“ (`jgor_st_is_in_use()`, Transient 12 Stunden), `uninstall.php` löscht je Site; neuer Abschnitt 13, Abschnitte 2 und 9 angepasst |
+| 1.55 | 30.11.2026 | Bewertungshinweis: Kopie auf Modul 1.1.0 erneuert (Zeitstempel wird nur auf Dashboard und Plugin-Liste gelesen, User-Meta bei der Deinstallation einmal gelöscht); Einbau am 30.11.2026 durchgesehen, ohne Befund; Plugin-Version bleibt 2.13.0 (§13) |
