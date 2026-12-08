@@ -3,7 +3,7 @@ Contributors: jgorres
 Donate link: https://ko-fi.com/joerngorres/
 Tags: scrollytelling, storytelling, scroll, sticky, blocks
 Requires at least: 6.7
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 8.1
 Stable tag: 2.13.0
 License: GPL v2 or later
